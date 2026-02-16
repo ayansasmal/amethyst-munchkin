@@ -42,9 +42,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
      */
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
-      const isProtected =
-        nextUrl.pathname.startsWith("/dashboard") ||
-        nextUrl.pathname.startsWith("/create");
+      const isProtected = nextUrl.pathname.startsWith("/dashboard");
 
       if (isProtected && !isLoggedIn) {
         return false;

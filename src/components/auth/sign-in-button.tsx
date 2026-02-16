@@ -1,6 +1,7 @@
 /**
  * @fileoverview Google sign-in button component.
  * Provides a styled button that initiates Google OAuth flow via NextAuth.
+ * Uses theme tokens for light/dark mode support.
  *
  * @module components/auth/sign-in-button
  */
@@ -20,7 +21,7 @@ export default function SignInButton() {
   return (
     <button
       onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
-      className="flex items-center gap-3 rounded-lg bg-white px-6 py-3 text-sm font-medium text-gray-800 shadow-md transition-all hover:shadow-lg hover:bg-gray-50 border border-gray-200"
+      className="flex items-center gap-3 rounded-lg border border-border bg-surface px-6 py-3 text-sm font-medium text-text-primary shadow-sm transition-all hover:shadow-md hover:bg-muted"
     >
       <svg className="h-5 w-5" viewBox="0 0 24 24">
         <path
