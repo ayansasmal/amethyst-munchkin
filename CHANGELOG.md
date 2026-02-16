@@ -4,6 +4,22 @@ All notable changes to Amethyst Munchkin will be documented in this file.
 
 This changelog is auto-generated from [conventional commits](https://www.conventionalcommits.org) using [changelogen](https://github.com/unjs/changelogen).
 
+## v0.0.3
+
+
+### 🚀 Enhancements
+
+- **docs:** Added initial documentation for the project ([7af0608](https://github.com/ayansasmal/amethyst-munchkin/commit/7af0608))
+- **v0.0.1:** Initialize next.js app with google auth and moderation pipeline ([a33b9b7](https://github.com/ayansasmal/amethyst-munchkin/commit/a33b9b7))
+
+### 📦 Build
+
+- Add husky, commitlint, lint-staged, and changelogen ([1358373](https://github.com/ayansasmal/amethyst-munchkin/commit/1358373))
+
+### ❤️ Contributors
+
+- Ayansasmal <ayandelhi@gmail.com>
+
 ## v0.0.1 (2026-02-16)
 
 ### Features
