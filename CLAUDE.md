@@ -274,7 +274,11 @@ amethyst-munchkin/
 │   ├── lib/
 │   │   ├── openai.ts                           # OpenAI client singleton
 │   │   ├── moderation.ts                       # 3-layer moderation pipeline
-│   │   └── rate-limit.ts                       # In-memory IP-based rate limiter
+│   │   ├── rate-limit.ts                       # In-memory IP-based rate limiter
+│   │   ├── stream-types.ts                     # StreamEvent + StreamingState shared types
+│   │   ├── stream-generation.ts                # Server-side streaming generator (NDJSON)
+│   │   ├── use-stream-generation.ts            # Client-side React hook for streaming
+│   │   └── card-prompt.ts                      # Art-directed prompt builder for card generation
 │   └── components/
 │       ├── auth/
 │       │   ├── session-provider.tsx             # NextAuth SessionProvider wrapper

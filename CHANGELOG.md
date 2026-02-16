@@ -4,6 +4,18 @@ All notable changes to Amethyst Munchkin will be documented in this file.
 
 This changelog is auto-generated from [conventional commits](https://www.conventionalcommits.org) using [changelogen](https://github.com/unjs/changelogen).
 
+## v0.0.8
+
+[compare changes](https://github.com/ayansasmal/amethyst-munchkin/compare/v0.0.7...v0.0.8)
+
+### 🚀 Enhancements
+
+- **frontend:** Add premium sample card gallery with 3D folded cards ([9b054df](https://github.com/ayansasmal/amethyst-munchkin/commit/9b054df))
+
+### ❤️ Contributors
+
+- Ayansasmal <ayandelhi@gmail.com>
+
 ## v0.0.7
 
 [compare changes](https://github.com/ayansasmal/amethyst-munchkin/compare/v0.0.6...v0.0.7)

@@ -87,12 +87,36 @@ import { PromptInput } from "@/components/ui/prompt-input";
 
 ### `ImageGallery` (`src/components/ui/image-gallery.tsx`)
 
-Grid display for generated card images with loading, empty, and error states.
+Grid display for generated card images with streaming support. Shows progressive partial previews during generation, a blurred verification overlay during Layer 3 moderation, and completed images in a grid.
 
 ```tsx
 import { ImageGallery } from "@/components/ui/image-gallery";
-<ImageGallery images={["base64..."]} loading={false} error={undefined} />
+import type { StreamingState } from "@/lib/stream-types";
+
+// With streaming state (during generation)
+<ImageGallery images={savedImages} streamingState={streamState} />
+
+// Without streaming (static display)
+<ImageGallery images={["base64..."]} />
 ```
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `images` | `string[]` | — | Previously completed base64-encoded images |
+| `streamingState` | `StreamingState` | `undefined` | Active streaming state from `useStreamGeneration` hook |
+
+**Render priority** (first match wins):
+1. Error → red border with warning icon
+2. Verifying → blurred last partial + "Verifying safety..." overlay
+3. Partials arriving → latest partial with animated "Preview N" badge
+4. Stream started, no partials → loading skeleton spinner
+5. No images → empty placeholder ("Your card will appear here")
+6. Completed images → grid of `<img>` elements
+
+**Sub-components** (internal):
+- `LoadingSkeleton` — Spinner shown before first partial arrives
+- `PartialImageDisplay` — Latest partial with animated ping badge
+- `VerifyingState` — Blurred partial + dark overlay with spinner
 
 ### `OccasionCard` (`src/components/ui/occasion-card.tsx`)
 

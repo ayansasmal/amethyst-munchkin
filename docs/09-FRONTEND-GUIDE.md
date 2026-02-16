@@ -341,7 +341,10 @@ src/
 └── lib/
     ├── openai.ts                    # OpenAI client singleton
     ├── moderation.ts                # 3-layer moderation pipeline
-    └── rate-limit.ts                # In-memory IP-based rate limiter
+    ├── rate-limit.ts                # In-memory IP-based rate limiter
+    ├── stream-types.ts              # Shared StreamEvent + StreamingState types
+    ├── stream-generation.ts         # Server-side async generator (NDJSON events)
+    └── use-stream-generation.ts     # Client-side React hook for streaming
 ```
 
 ### Theme System
@@ -351,13 +354,23 @@ src/
 - Anti-flash blocking script prevents FOUC
 - See `docs/11-COMPONENT-LIBRARY.md` for full token reference
 
-### Guest Try-Out Flow
+### Guest Try-Out Flow (Streaming)
 1. Visitor lands on homepage → types prompt or clicks example chip
 2. Redirected to `/create?prompt=<encoded>` (public, no auth required)
-3. Clicks "Generate" → `/api/generate` (rate-limited: 3 per 5 min per IP)
-4. Image displayed → can regenerate up to 3 times total
-5. After generation → `AuthCTA` shown: "Sign in to mail it!"
-6. Generations stored in `localStorage` (survive OAuth redirect)
+3. Clicks "Generate" → POST `/api/generate` returns NDJSON stream
+4. **Layer 1**: Text moderation (instant) — rejects if unsafe
+5. **Layer 2**: Streaming image generation with progressive partials (10-20s)
+   - Partial previews appear as the image generates (2 partials)
+   - User sees animated "Preview N" badge on each partial
+6. **Verifying**: Last partial shown blurred with "Verifying safety..." overlay
+7. **Layer 3**: Output image moderation via gpt-4o-mini vision (2-5s)
+8. **Complete**: Final image revealed, saved to `localStorage`
+9. After generation → `AuthCTA` shown: "Sign in to mail it!"
+10. Rate-limited to 3 generations per 5 min per IP (guests only)
+
+**Transport**: NDJSON (newline-delimited JSON) over streaming POST response.
+Validation errors (400) and rate limits (429) return standard JSON.
+Guest remaining count sent via `X-Remaining-Generations` header.
 
 ### Authentication Flow
 1. User visits `/login` → sees Google OAuth button

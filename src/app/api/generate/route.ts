@@ -1,10 +1,12 @@
 /**
- * @fileoverview Image generation API route with full moderation pipeline.
+ * @fileoverview Streaming image generation API route with full moderation pipeline.
  * Supports both authenticated and guest (rate-limited) requests.
  *
  * POST /api/generate
  * Body: { "prompt": "string" }
- * Response: { "success": boolean, "imageBase64"?: string, "error"?: string, "failedAt"?: string, "remaining"?: number }
+ * Response: NDJSON stream of {@link StreamEvent} objects.
+ *   - Validation errors (400) and rate limits (429) return standard JSON.
+ *   - Successful pipeline start returns an NDJSON stream (application/x-ndjson).
  *
  * Guest users are rate-limited to 3 generations per 5 minutes per IP.
  * Authenticated users have no rate limit (in v0.0.x).
@@ -14,8 +16,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { generateWithModeration } from "@/lib/moderation";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { generateWithStreaming, serializeEvent } from "@/lib/stream-generation";
 
 /** Maximum prompt length in characters */
 const MAX_PROMPT_LENGTH = 2000;
@@ -36,31 +38,32 @@ function getClientIp(req: NextRequest): string {
 }
 
 /**
- * POST handler for the full generation pipeline.
+ * POST handler for the streaming generation pipeline.
  * Allows both authenticated and guest access.
  *
  * - Authenticated users: unlimited generations (for v0.0.x)
  * - Guest users: rate-limited to 3 per 5 minutes per IP
  *
- * Runs the prompt through all three moderation layers:
- * 1. Layer 1 — Text moderation (strict thresholds)
- * 2. Layer 2 — Image generation with built-in content policy
- * 3. Layer 3 — Vision-based output moderation
+ * Validation errors and rate limits return standard JSON responses.
+ * Successful requests return an NDJSON stream with progressive events:
+ * partial previews → verifying → complete/rejected.
  *
  * @param {NextRequest} req - Incoming request with JSON body containing "prompt"
- * @returns {Promise<NextResponse>} JSON response with generation result
+ * @returns {Promise<Response>} NDJSON stream or JSON error response
  */
 export async function POST(req: NextRequest) {
   const session = await auth();
   const isGuest = !session?.user;
 
+  let remaining: number | undefined;
+
   // Rate limit guests by IP
   if (isGuest) {
     const ip = getClientIp(req);
-    const { allowed, remaining, resetAt } = checkRateLimit(ip);
+    const rateLimit = checkRateLimit(ip);
 
-    if (!allowed) {
-      const retryAfter = Math.ceil((resetAt - Date.now()) / 1000);
+    if (!rateLimit.allowed) {
+      const retryAfter = Math.ceil((rateLimit.resetAt - Date.now()) / 1000);
       return NextResponse.json(
         {
           error: "Rate limit exceeded. Sign in for unlimited generations.",
@@ -73,24 +76,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Pass remaining count in response for client-side UI
-    return handleGeneration(req, remaining);
+    remaining = rateLimit.remaining;
   }
 
-  return handleGeneration(req);
-}
-
-/**
- * Shared generation handler for both authenticated and guest requests.
- *
- * @param {NextRequest} req - Incoming request
- * @param {number} [remaining] - Remaining guest generations (omitted for auth users)
- * @returns {Promise<NextResponse>} JSON response with generation result
- */
-async function handleGeneration(
-  req: NextRequest,
-  remaining?: number
-): Promise<NextResponse> {
+  // Parse and validate request body
   let body: { prompt?: string };
   try {
     body = await req.json();
@@ -118,32 +107,35 @@ async function handleGeneration(
     );
   }
 
-  try {
-    const result = await generateWithModeration(prompt.trim());
+  // Create NDJSON streaming response
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      try {
+        for await (const event of generateWithStreaming(prompt.trim())) {
+          controller.enqueue(encoder.encode(serializeEvent(event)));
+        }
+      } catch (error: unknown) {
+        const message =
+          error instanceof Error ? error.message : "Generation pipeline error";
+        controller.enqueue(
+          encoder.encode(serializeEvent({ type: "error", message }))
+        );
+      } finally {
+        controller.close();
+      }
+    },
+  });
 
-    if (!result.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: result.error,
-          failedAt: result.failedAt,
-          ...(remaining !== undefined && { remaining }),
-        },
-        { status: 422 }
-      );
-    }
+  const headers: Record<string, string> = {
+    "Content-Type": "application/x-ndjson",
+    "Cache-Control": "no-cache",
+    Connection: "keep-alive",
+  };
 
-    return NextResponse.json({
-      success: true,
-      imageBase64: result.imageBase64,
-      ...(remaining !== undefined && { remaining }),
-    });
-  } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "Generation pipeline error";
-    return NextResponse.json(
-      { error: `Generation failed: ${message}` },
-      { status: 500 }
-    );
+  if (remaining !== undefined) {
+    headers["X-Remaining-Generations"] = String(remaining);
   }
+
+  return new Response(stream, { headers });
 }

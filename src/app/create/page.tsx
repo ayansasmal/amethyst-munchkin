@@ -1,8 +1,9 @@
 /**
- * @fileoverview Public card creation page with guest try-out support.
+ * @fileoverview Public card creation page with streaming generation support.
  * Reads optional ?prompt= or ?occasion= from URL params.
  * Guests can generate up to 3 cards (rate-limited), then see auth CTA.
- * Stores generations in localStorage to persist through OAuth redirect.
+ * Uses streaming NDJSON for progressive image preview during generation.
+ * Stores completed generations in localStorage to persist through OAuth redirect.
  *
  * @module app/create/page
  */
@@ -15,12 +16,13 @@ import { useSession } from "next-auth/react";
 import { PromptInput } from "@/components/ui/prompt-input";
 import { ImageGallery } from "@/components/ui/image-gallery";
 import { AuthCTA } from "@/components/auth/auth-cta";
+import { useStreamGeneration } from "@/lib/use-stream-generation";
 
 /** localStorage key for persisting guest generations */
 const STORAGE_KEY = "amethyst-guest-generations";
 
-/** Maximum free generations for guests */
-const MAX_GUEST_GENERATIONS = 3;
+/** Maximum free generations for guests (generous for testing phase) */
+const MAX_GUEST_GENERATIONS = 20;
 
 /** Occasion prompt templates */
 const OCCASION_PROMPTS: Record<string, string> = {
@@ -40,16 +42,17 @@ const OCCASION_PROMPTS: Record<string, string> = {
  * Inner create page component that uses useSearchParams.
  * Separated for Suspense boundary requirement.
  *
- * @returns {JSX.Element} Card creation interface
+ * @returns {JSX.Element} Card creation interface with streaming generation
  */
 function CreatePageInner() {
   const searchParams = useSearchParams();
   const { data: session } = useSession();
+  const { state: streamState, generate, reset } = useStreamGeneration();
 
-  const [images, setImages] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [savedImages, setSavedImages] = useState<string[]>([]);
   const [generationCount, setGenerationCount] = useState(0);
+  /** Tracks whether the user has initiated a generation (distinguishes idle from in-progress) */
+  const [hasStarted, setHasStarted] = useState(false);
 
   // Determine initial prompt from URL params
   const urlPrompt = searchParams.get("prompt") ?? "";
@@ -62,7 +65,7 @@ function CreatePageInner() {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const data = JSON.parse(stored) as { images: string[]; count: number };
-        setImages(data.images);
+        setSavedImages(data.images);
         setGenerationCount(data.count);
       }
     } catch {
@@ -70,7 +73,12 @@ function CreatePageInner() {
     }
   }, []);
 
-  // Save generations to localStorage
+  /**
+   * Persists images and count to localStorage.
+   *
+   * @param {string[]} newImages - Updated image array
+   * @param {number} count - Updated generation count
+   */
   const saveToStorage = useCallback(
     (newImages: string[], count: number) => {
       try {
@@ -85,51 +93,46 @@ function CreatePageInner() {
     []
   );
 
+  // Save completed final image to localStorage
+  useEffect(() => {
+    if (streamState.done && streamState.final) {
+      const newImages = [streamState.final, ...savedImages];
+      const newCount = generationCount + 1;
+      setSavedImages(newImages);
+      setGenerationCount(newCount);
+      saveToStorage(newImages, newCount);
+    }
+    // Only trigger when stream completes with a final image
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [streamState.done, streamState.final]);
+
   const isGuest = !session?.user;
   const atLimit = isGuest && generationCount >= MAX_GUEST_GENERATIONS;
 
+  // Generation is active only if the user clicked Generate (hasStarted)
+  // AND the stream hasn't finished yet
+  const isGenerating = hasStarted && !streamState.done;
+
   /**
-   * Generates a card image from the given prompt.
-   * Calls /api/generate and handles loading/error states.
+   * Starts a new streaming generation.
+   * Resets previous stream state before starting.
    *
    * @param {string} prompt - The user's card description
    */
   const handleGenerate = async (prompt: string) => {
     if (atLimit) return;
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
-      });
-
-      const data = await res.json();
-
-      if (res.status === 429) {
-        setError(data.error || "Rate limit exceeded. Please sign in for unlimited access.");
-        return;
-      }
-
-      if (!res.ok || !data.success) {
-        setError(data.error || "Generation failed. Please try again.");
-        return;
-      }
-
-      const newImages = [data.imageBase64, ...images];
-      const newCount = generationCount + 1;
-      setImages(newImages);
-      setGenerationCount(newCount);
-      saveToStorage(newImages, newCount);
-    } catch {
-      setError("Network error. Please check your connection and try again.");
-    } finally {
-      setLoading(false);
-    }
+    reset();
+    setHasStarted(true);
+    await generate(prompt);
   };
+
+  // Only pass streaming state to ImageGallery when:
+  // - User has initiated a generation (hasStarted)
+  // - AND either still in-progress, or ended with an error
+  // Once done successfully (final exists), let savedImages take over via useEffect
+  const showStreamingState = hasStarted && (!streamState.done || streamState.error)
+    ? streamState
+    : undefined;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
@@ -158,9 +161,9 @@ function CreatePageInner() {
         ) : (
           <PromptInput
             onSubmit={handleGenerate}
-            loading={loading}
+            loading={isGenerating}
             defaultValue={initialPrompt}
-            placeholder='Describe your card — e.g. "A warm Diwali card with diyas and rangoli"'
+            placeholder='Describe your card — e.g. "A birthday card for 38th birthday"'
           />
         )}
       </div>
@@ -169,9 +172,8 @@ function CreatePageInner() {
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <div>
           <ImageGallery
-            images={images}
-            loading={loading}
-            error={error ?? undefined}
+            images={savedImages}
+            streamingState={showStreamingState}
           />
         </div>
 

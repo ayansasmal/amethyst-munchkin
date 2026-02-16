@@ -19,9 +19,9 @@ interface RateLimitEntry {
 /** In-memory store keyed by IP address */
 const store = new Map<string, RateLimitEntry>();
 
-/** Default: 3 requests per 5 minutes for guests */
-const DEFAULT_MAX_REQUESTS = 3;
-const DEFAULT_WINDOW_MS = 5 * 60 * 1000;
+/** Default: 20 requests per 15 minutes for guests (generous for testing phase) */
+const DEFAULT_MAX_REQUESTS = 20;
+const DEFAULT_WINDOW_MS = 15 * 60 * 1000;
 
 /**
  * Result of a rate limit check.

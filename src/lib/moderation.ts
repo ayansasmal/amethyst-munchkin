@@ -10,6 +10,7 @@
  */
 
 import openai from "./openai";
+import { buildCardPrompt } from "./card-prompt";
 
 /**
  * Strict threshold for category scores.
@@ -211,9 +212,9 @@ export async function generateWithModeration(
   try {
     const response = await openai.images.generate({
       model: "gpt-image-1",
-      prompt: `Greeting card illustration: ${prompt}`,
+      prompt: buildCardPrompt(prompt),
       n: 1,
-      size: "1024x1024",
+      size: "1024x1536",
       quality: "low",
     });
 
