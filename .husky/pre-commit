@@ -1,0 +1,8 @@
+npx lint-staged
+
+npm test --if-present
+
+npm run build
+
+npm version patch --no-git-tag-version
+git add package.json package-lock.json
