@@ -13,6 +13,10 @@ import Link from "next/link";
 import { PromptInput } from "@/components/ui/prompt-input";
 import { OccasionCard } from "@/components/ui/occasion-card";
 import { Button } from "@/components/ui/button";
+import {
+  SampleCardGallery,
+  DEFAULT_SAMPLE_CARDS,
+} from "@/components/ui/sample-card-gallery";
 
 /** Example prompts shown as clickable chips in the hero */
 const EXAMPLE_PROMPTS = [
@@ -20,14 +24,6 @@ const EXAMPLE_PROMPTS = [
   "Eid Mubarak with crescent moon and lanterns",
   "Lunar New Year dragon celebration",
   "Cozy Christmas fireplace scene",
-] as const;
-
-/** Example cards for the gallery section */
-const EXAMPLE_CARDS = [
-  { title: "Diwali Celebration", occasion: "Diwali", emoji: "🪔" },
-  { title: "Eid Greeting", occasion: "Eid", emoji: "🌙" },
-  { title: "Birthday Joy", occasion: "Birthday", emoji: "🎂" },
-  { title: "Wedding Wishes", occasion: "Wedding", emoji: "💍" },
 ] as const;
 
 /** Cultural occasions for the grid */
@@ -115,36 +111,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Example Gallery ── */}
-      <section className="bg-background py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold text-text-primary sm:text-4xl">
-              AI Magic for Every Occasion
-            </h2>
-            <p className="mt-3 text-text-secondary">
-              See what our AI can create for you
-            </p>
-          </div>
-
-          <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
-            {EXAMPLE_CARDS.map((card) => (
-              <div
-                key={card.title}
-                className="group flex flex-col items-center rounded-2xl border border-border bg-surface p-6 transition-all hover:shadow-md"
-              >
-                <span className="text-5xl">{card.emoji}</span>
-                <h3 className="mt-4 text-sm font-semibold text-text-primary">
-                  {card.title}
-                </h3>
-                <span className="mt-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-                  {card.occasion}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ── Sample Card Gallery ── */}
+      <SampleCardGallery cards={DEFAULT_SAMPLE_CARDS} />
 
       {/* ── How It Works ── */}
       <section className="bg-muted py-16 sm:py-24">

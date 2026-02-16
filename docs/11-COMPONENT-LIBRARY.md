@@ -103,6 +103,57 @@ import { OccasionCard } from "@/components/ui/occasion-card";
 <OccasionCard emoji="🪔" name="Diwali" id="diwali" />
 ```
 
+### `FoldedCard` (`src/components/ui/folded-card.tsx`)
+
+3D folded greeting card with mouse parallax tilt, gradient backgrounds, pattern overlays, and glassmorphism occasion badges.
+
+```tsx
+import { FoldedCard } from "@/components/ui/folded-card";
+<FoldedCard
+  id="diwali"
+  occasion="Diwali"
+  prompt="A warm Diwali celebration with golden diyas"
+  gradient="linear-gradient(135deg, #D97706 0%, #F59E0B 40%, #FBBF24 100%)"
+  icon="🪔"
+  pattern="radial-burst"
+  index={0}
+/>
+```
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `id` | `string` | required | Unique card identifier |
+| `occasion` | `string` | required | Occasion name on badge |
+| `prompt` | `string` | required | AI prompt shown on hover |
+| `gradient` | `string` | required | CSS gradient for background |
+| `icon` | `string` | required | Decorative emoji centered |
+| `pattern` | `'dots' \| 'lines' \| 'mesh' \| 'radial-burst'` | — | Pattern overlay |
+| `index` | `number` | `0` | Stagger index for animation (0-7) |
+
+**Features:**
+- ±12° mouse parallax tilt (desktop only, disabled on touch)
+- CSS `::before` fold flap illusion
+- Prompt text slides up on hover/focus
+- `prefers-reduced-motion` disables animations
+- Keyboard accessible (`tabIndex={0}`, `aria-label`)
+
+### `SampleCardGallery` (`src/components/ui/sample-card-gallery.tsx`)
+
+Premium gallery section with responsive grid and Intersection Observer staggered scroll reveal. Exports `DEFAULT_SAMPLE_CARDS` array with 8 culturally diverse cards.
+
+```tsx
+import { SampleCardGallery, DEFAULT_SAMPLE_CARDS } from "@/components/ui/sample-card-gallery";
+<SampleCardGallery cards={DEFAULT_SAMPLE_CARDS} />
+```
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `cards` | `SampleCard[]` | required | Array of card data |
+| `heading` | `string` | `"AI Magic for Every Occasion"` | Section heading |
+| `description` | `string` | `"See what our AI can create..."` | Section description |
+
+**Grid:** 1 col → 2 (sm) → 3 (lg) → 4 (xl). Cards animate in with staggered delays (100ms each) when 15% of the section enters viewport.
+
 ### `PricingCard` (`src/components/ui/pricing-card.tsx`)
 
 Pricing tier card with features list and CTA button. Supports "Most Popular" ribbon.

@@ -291,6 +291,8 @@ amethyst-munchkin/
 │           ├── card.tsx                         # Compound card component
 │           ├── prompt-input.tsx                 # Prompt textarea with submit
 │           ├── image-gallery.tsx                # Generated image display
+│           ├── folded-card.tsx                  # 3D folded card with parallax tilt
+│           ├── sample-card-gallery.tsx          # Premium gallery with staggered reveal
 │           ├── occasion-card.tsx                # Occasion link card
 │           └── pricing-card.tsx                 # Pricing tier card
 ├── middleware.ts                                 # Route protection (dashboard only)
