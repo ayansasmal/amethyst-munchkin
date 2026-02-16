@@ -4,6 +4,18 @@ All notable changes to Amethyst Munchkin will be documented in this file.
 
 This changelog is auto-generated from [conventional commits](https://www.conventionalcommits.org) using [changelogen](https://github.com/unjs/changelogen).
 
+## v0.0.6
+
+[compare changes](https://github.com/ayansasmal/amethyst-munchkin/compare/v0.0.5...v0.0.6)
+
+### 🏡 Chore
+
+- Consolidate .vercel ignore pattern in .gitignore ([c50d11c](https://github.com/ayansasmal/amethyst-munchkin/commit/c50d11c))
+
+### ❤️ Contributors
+
+- Ayansasmal <ayandelhi@gmail.com>
+
 ## v0.0.5
 
 [compare changes](https://github.com/ayansasmal/amethyst-munchkin/compare/v0.0.3...v0.0.5)
