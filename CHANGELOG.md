@@ -4,6 +4,18 @@ All notable changes to Amethyst Munchkin will be documented in this file.
 
 This changelog is auto-generated from [conventional commits](https://www.conventionalcommits.org) using [changelogen](https://github.com/unjs/changelogen).
 
+## v0.0.9
+
+[compare changes](https://github.com/ayansasmal/amethyst-munchkin/compare/v0.0.8...v0.0.9)
+
+### 🚀 Enhancements
+
+- **generation:** Add streaming image generation with art-directed prompts ([60295bb](https://github.com/ayansasmal/amethyst-munchkin/commit/60295bb))
+
+### ❤️ Contributors
+
+- Ayansasmal <ayandelhi@gmail.com>
+
 ## v0.0.8
 
 [compare changes](https://github.com/ayansasmal/amethyst-munchkin/compare/v0.0.7...v0.0.8)

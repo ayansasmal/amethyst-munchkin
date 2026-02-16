@@ -71,7 +71,8 @@ export default function HomePage() {
   const router = useRouter();
 
   const handlePromptSubmit = (prompt: string) => {
-    router.push(`/create?prompt=${encodeURIComponent(prompt)}`);
+    sessionStorage.setItem("amethyst-create-prompt", prompt);
+    router.push("/create");
   };
 
   return (

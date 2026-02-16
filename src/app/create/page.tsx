@@ -1,7 +1,7 @@
 /**
  * @fileoverview Public card creation page with streaming generation support.
- * Reads optional ?prompt= or ?occasion= from URL params.
- * Guests can generate up to 3 cards (rate-limited), then see auth CTA.
+ * Reads initial prompt or occasion from sessionStorage (set by homepage or occasion cards).
+ * Guests can generate up to 20 cards (testing phase), then see auth CTA.
  * Uses streaming NDJSON for progressive image preview during generation.
  * Stores completed generations in localStorage to persist through OAuth redirect.
  *
@@ -10,8 +10,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { PromptInput } from "@/components/ui/prompt-input";
 import { ImageGallery } from "@/components/ui/image-gallery";
@@ -20,6 +19,10 @@ import { useStreamGeneration } from "@/lib/use-stream-generation";
 
 /** localStorage key for persisting guest generations */
 const STORAGE_KEY = "amethyst-guest-generations";
+
+/** sessionStorage keys for cross-page prompt passing */
+const SESSION_PROMPT_KEY = "amethyst-create-prompt";
+const SESSION_OCCASION_KEY = "amethyst-create-occasion";
 
 /** Maximum free generations for guests (generous for testing phase) */
 const MAX_GUEST_GENERATIONS = 20;
@@ -39,28 +42,41 @@ const OCCASION_PROMPTS: Record<string, string> = {
 };
 
 /**
- * Inner create page component that uses useSearchParams.
- * Separated for Suspense boundary requirement.
+ * Public card creation page.
+ * Reads initial prompt from sessionStorage, manages streaming generation,
+ * and persists completed images to localStorage.
  *
  * @returns {JSX.Element} Card creation interface with streaming generation
  */
-function CreatePageInner() {
-  const searchParams = useSearchParams();
+export default function CreatePage() {
   const { data: session } = useSession();
   const { state: streamState, generate, reset } = useStreamGeneration();
 
   const [savedImages, setSavedImages] = useState<string[]>([]);
   const [generationCount, setGenerationCount] = useState(0);
+  const [initialPrompt, setInitialPrompt] = useState("");
   /** Tracks whether the user has initiated a generation (distinguishes idle from in-progress) */
   const [hasStarted, setHasStarted] = useState(false);
 
-  // Determine initial prompt from URL params
-  const urlPrompt = searchParams.get("prompt") ?? "";
-  const occasion = searchParams.get("occasion") ?? "";
-  const initialPrompt = urlPrompt || OCCASION_PROMPTS[occasion] || "";
-
-  // Load guest generations from localStorage on mount
+  // Load initial prompt from sessionStorage and saved images from localStorage on mount
   useEffect(() => {
+    // Read and consume prompt/occasion from sessionStorage (one-time use)
+    try {
+      const storedPrompt = sessionStorage.getItem(SESSION_PROMPT_KEY);
+      const storedOccasion = sessionStorage.getItem(SESSION_OCCASION_KEY);
+
+      if (storedPrompt) {
+        setInitialPrompt(storedPrompt);
+        sessionStorage.removeItem(SESSION_PROMPT_KEY);
+      } else if (storedOccasion) {
+        setInitialPrompt(OCCASION_PROMPTS[storedOccasion] ?? "");
+        sessionStorage.removeItem(SESSION_OCCASION_KEY);
+      }
+    } catch {
+      // sessionStorage unavailable (e.g. private browsing restrictions)
+    }
+
+    // Load saved generations from localStorage
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
@@ -160,6 +176,7 @@ function CreatePageInner() {
           </div>
         ) : (
           <PromptInput
+            key={initialPrompt}
             onSubmit={handleGenerate}
             loading={isGenerating}
             defaultValue={initialPrompt}
@@ -185,25 +202,5 @@ function CreatePageInner() {
         )}
       </div>
     </div>
-  );
-}
-
-/**
- * Create page with Suspense boundary for useSearchParams.
- * This page is public — no authentication required.
- *
- * @returns {JSX.Element} Create page wrapped in Suspense
- */
-export default function CreatePage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <p className="text-text-secondary">Loading...</p>
-        </div>
-      }
-    >
-      <CreatePageInner />
-    </Suspense>
   );
 }
