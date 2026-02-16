@@ -263,3 +263,38 @@ ai-card-service/
 - No printer management, no inventory
 - API-driven with tracking webhooks
 - International coverage without managing carriers
+
+---
+
+## MVP v0.0.1 Architecture
+
+The current implementation uses a simplified standalone Next.js architecture as a stepping stone to the production system described above.
+
+```
+┌─────────────────────────────────┐
+│         Next.js App             │
+│  ┌───────────┐ ┌─────────────┐ │
+│  │ App Router │ │ API Routes  │ │
+│  │  (Pages)   │ │  /api/*     │ │
+│  └───────────┘ └──────┬──────┘ │
+│                       │        │
+│  ┌────────────────────┴──────┐ │
+│  │   Moderation Pipeline     │ │
+│  │  L1: Text → L2: Gen →    │ │
+│  │  L3: Vision               │ │
+│  └────────────────────┬──────┘ │
+└───────────────────────┼────────┘
+                        │
+              ┌─────────┴─────────┐
+              │    OpenAI API     │
+              │ • Moderation      │
+              │ • gpt-image-1     │
+              │ • gpt-4o-mini     │
+              └───────────────────┘
+```
+
+### Migration Path to Production
+- API routes → Express backend on Lambda
+- In-process moderation → SQS async workers
+- JWT sessions → PostgreSQL + Prisma user model
+- Direct OpenAI URLs → Cloudinary CDN storage

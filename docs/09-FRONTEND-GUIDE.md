@@ -293,3 +293,44 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
 - Upload flow must support camera capture (mobile) + file picker (desktop)
 - Checkout should be single-page, minimal steps on mobile
 - Use `aspect-ratio: 5/7` CSS for card preview containers
+
+---
+
+## v0.0.1 Setup
+
+### Current Structure (Standalone Next.js)
+
+```
+src/
+├── app/
+│   ├── layout.tsx              # Root layout with SessionProvider
+│   ├── page.tsx                # Landing page
+│   ├── globals.css             # Tailwind styles
+│   ├── api/
+│   │   ├── auth/[...nextauth]/ # NextAuth route handler
+│   │   ├── generate/           # Image generation pipeline
+│   │   ├── moderate/           # Text moderation
+│   │   └── moderate-image/     # Image moderation
+│   ├── (auth)/login/           # Login page with Google OAuth
+│   └── (dashboard)/dashboard/  # Protected dashboard
+├── components/auth/
+│   ├── session-provider.tsx    # NextAuth SessionProvider wrapper
+│   └── sign-in-button.tsx      # Google sign-in button
+└── lib/
+    ├── openai.ts               # OpenAI client singleton
+    └── moderation.ts           # 3-layer moderation pipeline
+```
+
+### Authentication Flow
+1. User visits `/login` → sees Google OAuth button
+2. Clicks "Continue with Google" → NextAuth redirects to Google
+3. Google authenticates → callback to `/api/auth/callback/google`
+4. NextAuth creates JWT session → redirects to `/dashboard`
+5. Protected routes (`/dashboard/*`, `/create/*`) enforced by middleware
+
+### Key Differences from Production Target
+- No Turborepo monorepo — single Next.js app
+- API routes instead of separate Express backend
+- No card creation wizard yet — just API endpoints
+- No Cloudinary upload widget
+- No Stripe checkout components

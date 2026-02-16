@@ -244,3 +244,66 @@ npm install -D jest @types/jest ts-jest supertest @types/supertest
 - Update documentation with any changes before moving to next task
 - Always share errors before changing direction
 - Use `awslocal` for LocalStack AWS resources on local machine
+
+---
+
+## Current Phase: MVP v0.0.1
+
+### Active File Structure
+```
+amethyst-munchkin/
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx                          # Root layout with SessionProvider
+│   │   ├── page.tsx                            # Landing page
+│   │   ├── globals.css
+│   │   ├── api/
+│   │   │   ├── auth/[...nextauth]/route.ts     # Auth handler
+│   │   │   ├── generate/route.ts               # Full generation pipeline
+│   │   │   ├── moderate/route.ts               # Text moderation
+│   │   │   └── moderate-image/route.ts         # Image moderation
+│   │   ├── (auth)/login/page.tsx               # Login page
+│   │   └── (dashboard)/dashboard/page.tsx      # Protected dashboard
+│   ├── auth.ts                                  # Auth.js v5 config
+│   ├── lib/
+│   │   ├── openai.ts                           # OpenAI client singleton
+│   │   └── moderation.ts                       # 3-layer moderation pipeline
+│   └── components/auth/
+│       ├── session-provider.tsx                 # NextAuth SessionProvider wrapper
+│       └── sign-in-button.tsx                   # Google sign-in button
+├── middleware.ts                                 # Route protection
+├── docs/                                        # Documentation (production target + v0.0.1 notes)
+├── public/
+├── .env.local                                   # Environment variables (git-ignored)
+├── .env.example                                 # Template for env vars
+├── next.config.ts
+├── tsconfig.json
+├── tailwind.config.ts
+├── postcss.config.mjs
+├── eslint.config.mjs
+├── package.json
+└── package-lock.json
+```
+
+### Moderation Pipeline (Three Layers)
+1. **Layer 1 — Input Moderation**: `omni-moderation-latest` with strict 0.3 threshold (vs default 0.8)
+2. **Layer 2 — Generation Safety**: Built-in `gpt-image-1` content policy
+3. **Layer 3 — Output Moderation**: `gpt-4o-mini` vision analysis for greeting card appropriateness
+
+### Version Management
+```bash
+npm run version:patch   # Bug fixes (0.0.1 → 0.0.2)
+npm run version:minor   # New features (0.0.2 → 0.1.0)
+npm run version:major   # Breaking changes (0.1.0 → 1.0.0)
+```
+
+### v0.0.1 Simplifications vs Production Target
+| Aspect | v0.0.1 (Current) | v1.0.0 (Target) |
+|---|---|---|
+| Architecture | Standalone Next.js | Turborepo monorepo |
+| Backend | Next.js API routes | Express on Lambda |
+| Database | None (JWT sessions) | PostgreSQL + Prisma |
+| Image storage | Base64 in response | Cloudinary CDN |
+| Processing | Synchronous | SQS async pipeline |
+| Payments | None | Stripe |
+| Print/Mail | None | Lob |
