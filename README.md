@@ -205,6 +205,36 @@ npx prisma studio
 - **Phase 2** — "Never Miss a Moment" subscription, collaborative/group cards
 - **Phase 3** — "Memory Lane" AI face learning, premium print finishes (letterpress, wax seal)
 
+---
+
+## Getting Started (v0.0.1)
+
+> **Current Phase**: MVP v0.0.1 — Standalone Next.js app with Google Auth and AI moderation pipeline.
+
+### Quick Start
+```bash
+npm install
+cp .env.example .env.local
+# Add your API keys to .env.local
+npm run dev
+```
+
+### Current Features
+- Google OAuth authentication (NextAuth.js v5)
+- Three-layer AI content moderation pipeline
+- Image generation via OpenAI gpt-image-1
+- Protected dashboard routes
+
+### API Endpoints
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/auth/*` | GET/POST | Authentication (NextAuth.js) |
+| `/api/moderate` | POST | Text content moderation |
+| `/api/moderate-image` | POST | Image content moderation |
+| `/api/generate` | POST | Full generation + moderation pipeline |
+
+See [docs/](./docs/) for detailed documentation.
+
 ## License
 
 Private — All rights reserved.

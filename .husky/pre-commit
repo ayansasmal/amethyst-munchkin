@@ -1,0 +1,8 @@
+npx lint-staged
+
+npm test --if-present
+
+npm run build
+
+npx changelogen --release --patch --no-commit --no-tag
+git add package.json package-lock.json CHANGELOG.md

@@ -270,3 +270,69 @@ Lob.usVerifications.verify({
 }).then(r => console.log(r));
 "
 ```
+
+---
+
+## Quick Start (MVP v0.0.1)
+
+### Prerequisites
+- Node.js 18+
+- npm 9+
+- Google Cloud Console project with OAuth 2.0 credentials
+- OpenAI API key
+
+### Setup
+
+```bash
+# 1. Clone and install
+git clone <repo-url>
+cd amethyst-munchkin
+npm install
+
+# 2. Configure environment
+cp .env.example .env.local
+# Edit .env.local with your API keys
+
+# 3. Run development server
+npm run dev
+# App available at http://localhost:3000
+```
+
+### Environment Variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `OPENAI_API_KEY` | Yes | OpenAI API key for moderation + generation |
+| `GOOGLE_CLIENT_ID` | Yes | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Yes | Google OAuth client secret |
+| `NEXTAUTH_SECRET` | Yes | Random secret for JWT signing (`openssl rand -base64 32`) |
+| `NEXTAUTH_URL` | Yes | App URL (`http://localhost:3000` for dev) |
+| `AUTH_TRUST_HOST` | Yes | Set to `true` for local development |
+
+### Google OAuth Setup
+1. Go to [Google Cloud Console](https://console.cloud.google.com)
+2. Create OAuth 2.0 credentials
+3. Set authorized redirect URI to: `http://localhost:3000/api/auth/callback/google`
+4. Copy Client ID and Secret to `.env.local`
+
+### Version Management
+```bash
+npm run version:patch   # 0.0.1 → 0.0.2 (bug fixes)
+npm run version:minor   # 0.0.2 → 0.1.0 (new features)
+npm run version:major   # 0.1.0 → 1.0.0 (breaking changes)
+```
+
+### Testing API Endpoints
+```bash
+# Text moderation (requires auth cookie)
+curl -X POST http://localhost:3000/api/moderate \
+  -H "Content-Type: application/json" \
+  -d '{"text": "A beautiful sunset greeting card"}'
+
+# Image generation (requires auth cookie)
+curl -X POST http://localhost:3000/api/generate \
+  -H "Content-Type: application/json" \
+  -d '{"prompt": "Festive Diwali card with diyas"}'
+```
+
+> **Note**: The monorepo setup described above is the target for v1.0.0. For now, everything runs as a single Next.js app.

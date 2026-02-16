@@ -433,3 +433,37 @@ async function test() {
 
 test().catch(console.error);
 ```
+
+---
+
+## MVP v0.0.1 Implementation
+
+### Current API Route (`/api/generate`)
+
+The generation pipeline runs synchronously in a Next.js API route:
+
+```typescript
+POST /api/generate
+Body: { "prompt": "A festive Diwali greeting card with diyas and rangoli" }
+Response: { "success": true, "imageBase64": "..." }
+```
+
+### Three-Layer Moderation Pipeline
+
+| Layer | Tool | Purpose | Threshold |
+|---|---|---|---|
+| 1 — Input | `omni-moderation-latest` | Text safety check | Any score > 0.3 = reject |
+| 2 — Generation | `gpt-image-1` built-in | Content policy filter | Automatic |
+| 3 — Output | `gpt-4o-mini` vision | Image safety analysis | Structured JSON verdict |
+
+**Strict threshold rationale**: The default OpenAI threshold is ~0.8. We use 0.3 because this is a physical product mailed to someone's home — false positives (over-rejection) are strongly preferred over false negatives.
+
+### Standalone Moderation Endpoints
+
+- `POST /api/moderate` — Text-only moderation (Layer 1)
+- `POST /api/moderate-image` — Image-only moderation (Layer 3)
+
+### Migration to Production
+- The moderation pipeline logic (`src/lib/moderation.ts`) will move to `apps/api/src/services/openai.ts`
+- Synchronous API route → SQS-triggered Lambda worker with 120s timeout
+- Base64 response → Cloudinary upload + CDN URL

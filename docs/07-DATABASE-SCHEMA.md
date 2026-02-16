@@ -348,3 +348,15 @@ npx prisma db seed
 3. **Stripe data is minimal** — only payment intent IDs, never card numbers
 4. **Soft deletes** — users have `deletedAt` for GDPR deletion tracking
 5. **Status history** — full audit trail for every order status change
+
+---
+
+## v0.0.1 Note
+
+No database is used in MVP v0.0.1. The current approach:
+- **Authentication**: NextAuth.js v5 JWT sessions (stateless, no session storage)
+- **User data**: Derived from Google OAuth profile (name, email, image) — not persisted
+- **Card data**: Generated on-demand, returned as base64 — not stored
+- **Orders**: No order system yet
+
+The Prisma schema defined above is the target for v1.0.0 when PostgreSQL is introduced.

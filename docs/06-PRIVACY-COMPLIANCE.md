@@ -236,3 +236,28 @@ Your privacy policy MUST include:
 - Explicit consent for facial processing
 - Right to deletion implemented
 - Regular security audits
+
+---
+
+## v0.0.1 Scope
+
+### Current Data Processors
+| Processor | Data Shared | Purpose |
+|---|---|---|
+| **Google** (OAuth) | Email, name, profile photo | Authentication |
+| **OpenAI** | User prompts, generated images | Moderation + generation |
+
+### Not Yet Active
+- **Cloudinary** — No image uploads yet
+- **Lob** — No address data yet
+- **Stripe** — No payment data yet
+- **Anthropic** — Reserved for future AI features
+
+### Current Data Handling
+- **No database** — JWT sessions only, no persistent user data
+- **No image storage** — Generated images returned as base64, not stored
+- **Prompt data** — Sent to OpenAI for moderation/generation, not stored by us
+- **Session data** — JWT tokens in HTTP-only cookies, expire per NextAuth defaults
+
+### Future Additions
+When each service is integrated, a Data Processing Agreement (DPA) must be established, and this document updated with the service's data handling specifics.

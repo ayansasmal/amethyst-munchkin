@@ -388,3 +388,17 @@ For MVP development phase:
 3. **Face detection** is a free add-on — enable "Advanced Facial Attributes Detection" in add-ons
 4. **Node.js SDK** is first-class — excellent TypeScript support, your core strength
 5. **Startup program** — contact Cloudinary for potential discounts once past MVP
+
+---
+
+## v0.0.1 Note
+
+Cloudinary integration is deferred to a later phase. In MVP v0.0.1:
+- Generated images are returned as base64 data directly from OpenAI
+- No persistent image storage — images exist only during the API response
+- No upload widget or CDN transformation pipeline
+
+When Cloudinary is added (target: v0.1.0), the flow will change to:
+1. Generate image via OpenAI → receive base64
+2. Upload to Cloudinary (server-side) → receive public_id and CDN URL
+3. Return CDN URL to client instead of raw base64

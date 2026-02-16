@@ -235,6 +235,7 @@ npm install -D jest @types/jest ts-jest supertest @types/supertest
 | `docs/08-API-DESIGN.md` | REST endpoints, auth, error codes, rate limits |
 | `docs/09-FRONTEND-GUIDE.md` | Next.js pages, card creation wizard, components |
 | `docs/10-DEVELOPMENT-SETUP.md` | Setup commands, free tiers, testing, production checklist |
+| `docs/11-COMPONENT-LIBRARY.md` | Component library with props, usage, design tokens |
 
 ## Conventions
 
@@ -244,3 +245,87 @@ npm install -D jest @types/jest ts-jest supertest @types/supertest
 - Update documentation with any changes before moving to next task
 - Always share errors before changing direction
 - Use `awslocal` for LocalStack AWS resources on local machine
+
+---
+
+## Current Phase: MVP v0.0.1
+
+### Active File Structure
+```
+amethyst-munchkin/
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx                          # Root layout with ThemeProvider + Header/Footer
+│   │   ├── page.tsx                            # Full product homepage
+│   │   ├── globals.css                         # Amethyst + Warm Gold theme system
+│   │   ├── api/
+│   │   │   ├── auth/[...nextauth]/route.ts     # Auth handler
+│   │   │   ├── generate/route.ts               # Generation (auth + guest rate-limited)
+│   │   │   ├── moderate/route.ts               # Text moderation
+│   │   │   └── moderate-image/route.ts         # Image moderation
+│   │   ├── create/page.tsx                     # Public card creation (guest try-out)
+│   │   ├── (auth)/login/page.tsx               # Login page
+│   │   ├── (dashboard)/dashboard/page.tsx      # Protected dashboard
+│   │   └── (marketing)/
+│   │       ├── how-it-works/page.tsx           # How it works
+│   │       ├── occasions/page.tsx              # Cultural occasions grid
+│   │       └── pricing/page.tsx                # 3-tier pricing
+│   ├── auth.ts                                  # Auth.js v5 config
+│   ├── lib/
+│   │   ├── openai.ts                           # OpenAI client singleton
+│   │   ├── moderation.ts                       # 3-layer moderation pipeline
+│   │   └── rate-limit.ts                       # In-memory IP-based rate limiter
+│   └── components/
+│       ├── auth/
+│       │   ├── session-provider.tsx             # NextAuth SessionProvider wrapper
+│       │   ├── sign-in-button.tsx               # Google sign-in button
+│       │   └── auth-cta.tsx                     # Post-generation sign-in CTA
+│       ├── layout/
+│       │   ├── header.tsx                       # Sticky header with nav + mobile menu
+│       │   └── footer.tsx                       # Footer with links
+│       ├── theme/
+│       │   ├── theme-provider.tsx               # Light/dark/system theme context
+│       │   └── theme-toggle.tsx                 # Theme cycle button
+│       └── ui/
+│           ├── button.tsx                       # Multi-variant button
+│           ├── card.tsx                         # Compound card component
+│           ├── prompt-input.tsx                 # Prompt textarea with submit
+│           ├── image-gallery.tsx                # Generated image display
+│           ├── occasion-card.tsx                # Occasion link card
+│           └── pricing-card.tsx                 # Pricing tier card
+├── middleware.ts                                 # Route protection (dashboard only)
+├── docs/                                        # Documentation
+├── public/
+├── .env.local                                   # Environment variables (git-ignored)
+├── .env.example                                 # Template for env vars
+├── next.config.ts
+├── tsconfig.json
+├── tailwind.config.ts
+├── postcss.config.mjs
+├── eslint.config.mjs
+├── package.json
+└── package-lock.json
+```
+
+### Moderation Pipeline (Three Layers)
+1. **Layer 1 — Input Moderation**: `omni-moderation-latest` with strict 0.3 threshold (vs default 0.8)
+2. **Layer 2 — Generation Safety**: Built-in `gpt-image-1` content policy
+3. **Layer 3 — Output Moderation**: `gpt-4o-mini` vision analysis for greeting card appropriateness
+
+### Version Management
+```bash
+npm run version:patch   # Bug fixes (0.0.1 → 0.0.2)
+npm run version:minor   # New features (0.0.2 → 0.1.0)
+npm run version:major   # Breaking changes (0.1.0 → 1.0.0)
+```
+
+### v0.0.1 Simplifications vs Production Target
+| Aspect | v0.0.1 (Current) | v1.0.0 (Target) |
+|---|---|---|
+| Architecture | Standalone Next.js | Turborepo monorepo |
+| Backend | Next.js API routes | Express on Lambda |
+| Database | None (JWT sessions) | PostgreSQL + Prisma |
+| Image storage | Base64 in response | Cloudinary CDN |
+| Processing | Synchronous | SQS async pipeline |
+| Payments | None | Stripe |
+| Print/Mail | None | Lob |

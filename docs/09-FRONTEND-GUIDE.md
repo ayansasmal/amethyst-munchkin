@@ -293,3 +293,82 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
 - Upload flow must support camera capture (mobile) + file picker (desktop)
 - Checkout should be single-page, minimal steps on mobile
 - Use `aspect-ratio: 5/7` CSS for card preview containers
+
+---
+
+## v0.0.3 Current State
+
+### Current Structure (Standalone Next.js)
+
+```
+src/
+├── app/
+│   ├── layout.tsx                   # Root layout with ThemeProvider + Header/Footer
+│   ├── page.tsx                     # Full product homepage
+│   ├── globals.css                  # Amethyst + Warm Gold theme system
+│   ├── api/
+│   │   ├── auth/[...nextauth]/      # NextAuth route handler
+│   │   ├── generate/                # Image generation (auth + guest rate-limited)
+│   │   ├── moderate/                # Text moderation
+│   │   └── moderate-image/          # Image moderation
+│   ├── create/page.tsx              # Public card creation (guest try-out)
+│   ├── (auth)/login/                # Login page with Google OAuth
+│   ├── (dashboard)/dashboard/       # Protected dashboard with quick actions
+│   └── (marketing)/
+│       ├── how-it-works/            # How it works page
+│       ├── occasions/               # Cultural occasions grid
+│       └── pricing/                 # 3-tier pricing page
+├── components/
+│   ├── auth/
+│   │   ├── session-provider.tsx     # NextAuth SessionProvider wrapper
+│   │   ├── sign-in-button.tsx       # Google sign-in button
+│   │   └── auth-cta.tsx             # Post-generation sign-in CTA
+│   ├── layout/
+│   │   ├── header.tsx               # Sticky header with nav + mobile menu
+│   │   └── footer.tsx               # Footer with links
+│   ├── theme/
+│   │   ├── theme-provider.tsx       # Light/dark/system theme context
+│   │   └── theme-toggle.tsx         # Theme cycle button
+│   └── ui/
+│       ├── button.tsx               # Multi-variant button
+│       ├── card.tsx                  # Compound card component
+│       ├── prompt-input.tsx          # Prompt textarea with submit
+│       ├── image-gallery.tsx         # Generated image display
+│       ├── occasion-card.tsx         # Occasion link card
+│       └── pricing-card.tsx          # Pricing tier card
+└── lib/
+    ├── openai.ts                    # OpenAI client singleton
+    ├── moderation.ts                # 3-layer moderation pipeline
+    └── rate-limit.ts                # In-memory IP-based rate limiter
+```
+
+### Theme System
+- **Amethyst + Warm Gold** palette defined in CSS custom properties
+- Light/dark/system modes via `ThemeProvider` context
+- Tailwind v4 `@custom-variant dark` with class-based `.dark` on `<html>`
+- Anti-flash blocking script prevents FOUC
+- See `docs/11-COMPONENT-LIBRARY.md` for full token reference
+
+### Guest Try-Out Flow
+1. Visitor lands on homepage → types prompt or clicks example chip
+2. Redirected to `/create?prompt=<encoded>` (public, no auth required)
+3. Clicks "Generate" → `/api/generate` (rate-limited: 3 per 5 min per IP)
+4. Image displayed → can regenerate up to 3 times total
+5. After generation → `AuthCTA` shown: "Sign in to mail it!"
+6. Generations stored in `localStorage` (survive OAuth redirect)
+
+### Authentication Flow
+1. User visits `/login` → sees Google OAuth button
+2. Clicks "Continue with Google" → NextAuth redirects to Google
+3. Google authenticates → callback to `/api/auth/callback/google`
+4. NextAuth creates JWT session → redirects to `/dashboard`
+5. Only `/dashboard/*` routes are protected by middleware
+6. `/create` is public with rate limiting for guests
+
+### Key Differences from Production Target
+- No Turborepo monorepo — single Next.js app
+- API routes instead of separate Express backend
+- No database (JWT sessions only)
+- No Cloudinary (base64 in response)
+- No Stripe checkout
+- No Lob print/mail integration

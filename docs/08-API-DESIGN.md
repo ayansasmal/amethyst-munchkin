@@ -189,3 +189,50 @@ POST   /webhooks/cloudinary    → Cloudinary upload/moderation events (optional
 | `/cards/*/generate` | 5 | per hour per user |
 | `/upload/signature` | 20 | per hour per user |
 | All other endpoints | 100 | per minute per user |
+
+---
+
+## MVP v0.0.1 Endpoints
+
+The current implementation uses Next.js API routes instead of the Express backend described above.
+
+### Authentication
+| Method | Endpoint | Description |
+|---|---|---|
+| GET/POST | `/api/auth/*` | NextAuth.js v5 handlers (login, callback, session, signout) |
+
+### Moderation
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/moderate` | Required | Text moderation (Layer 1) |
+| POST | `/api/moderate-image` | Required | Image moderation (Layer 3) |
+
+### Generation
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/generate` | Required | Full 3-layer pipeline: moderate → generate → verify |
+
+### Request/Response Formats
+
+**POST /api/moderate**
+```json
+// Request
+{ "text": "A beautiful sunset greeting card" }
+// Response (safe)
+{ "safe": true, "scores": { "violence": 0.001, ... } }
+// Response (unsafe)
+{ "safe": false, "reason": "Content flagged in categories: violence", "layer": "input" }
+```
+
+**POST /api/generate**
+```json
+// Request
+{ "prompt": "Festive Diwali card with diyas and rangoli" }
+// Response (success)
+{ "success": true, "imageBase64": "iVBORw0KGgo..." }
+// Response (blocked)
+{ "success": false, "error": "Content flagged...", "failedAt": "input" }
+```
+
+### Migration to Production
+These API routes will be replaced by the Express backend endpoints defined above, maintaining the same request/response contracts where possible.

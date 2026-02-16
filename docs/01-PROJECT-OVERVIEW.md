@@ -109,3 +109,27 @@ An end-to-end service that lets users create custom greeting cards (holidays, bi
 | **Hosting** | Vercel (frontend) + AWS Lambda (backend) | Serverless, cost-effective at low scale |
 | **Queue** | AWS SQS | Async card generation pipeline |
 | **Storage** | Cloudinary (images) + S3 (generated PDFs, temp) | Minimal self-hosted data |
+
+---
+
+## Version Roadmap
+
+### v0.0.1 — MVP (Current)
+- Standalone Next.js app (no monorepo)
+- Google OAuth via NextAuth.js v5 (JWT sessions)
+- OpenAI image generation (`gpt-image-1`)
+- Three-layer moderation pipeline (input text → generation safety → output vision)
+- API routes: `/api/auth/*`, `/api/moderate`, `/api/moderate-image`, `/api/generate`
+- No database, Cloudinary, Lob, or Stripe
+
+### v0.1.0 — Enhanced MVP
+- Cloudinary integration for image upload/CDN
+- Basic card editor UI
+- Stripe checkout (single purchase)
+
+### v1.0.0 — Production
+- Full monorepo (Turborepo) with Express backend
+- AWS Lambda + SQS async pipeline
+- Lob print & mail integration
+- PostgreSQL + Prisma
+- Cultural occasion templates

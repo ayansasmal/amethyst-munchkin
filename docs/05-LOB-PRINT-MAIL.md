@@ -390,3 +390,14 @@ const undeliverable = {
 3. **PDF URLs must be publicly accessible** — use Cloudinary signed URLs or S3 pre-signed URLs
 4. **Webhooks are essential** — don't poll for status; set up webhooks from day one
 5. **International delivery** — Lob supports 200+ countries; the distributed network prints locally where possible
+
+---
+
+## v0.0.1 Note
+
+Lob print and mail integration is deferred to a later phase. In MVP v0.0.1:
+- No physical card printing or mailing
+- Generated images are displayed digitally only
+- No address verification or management
+
+Lob integration is planned for v1.0.0 after the card editor, Cloudinary storage, and Stripe payment flows are established.
