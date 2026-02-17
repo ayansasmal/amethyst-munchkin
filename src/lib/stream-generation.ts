@@ -30,10 +30,12 @@ const PARTIAL_IMAGE_COUNT = 2;
  * 4. Layer 3 — Output image moderation (yields `complete` or `rejected`)
  *
  * @param {string} prompt - User's card description (pre-validated for length)
+ * @param {string} [greetingText] - Optional explicit greeting text for accurate rendering
  * @yields {StreamEvent} Events for each pipeline stage
  */
 export async function* generateWithStreaming(
-  prompt: string
+  prompt: string,
+  greetingText?: string
 ): AsyncGenerator<StreamEvent> {
   // Layer 1 — Input text moderation
   const textModeration = await moderateText(prompt);
@@ -53,7 +55,7 @@ export async function* generateWithStreaming(
   try {
     const stream = await openai.images.generate({
       model: "gpt-image-1",
-      prompt: buildCardPrompt(prompt),
+      prompt: buildCardPrompt(prompt, greetingText),
       n: 1,
       size: "1024x1536",
       quality: "low",

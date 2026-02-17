@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Parse and validate request body
-  let body: { prompt?: string };
+  let body: { prompt?: string; greetingText?: string };
   try {
     body = await req.json();
   } catch {
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { prompt } = body;
+  const { prompt, greetingText } = body;
   if (!prompt || typeof prompt !== "string" || prompt.trim().length === 0) {
     return NextResponse.json(
       { error: "Missing or empty 'prompt' field" },
@@ -112,7 +112,8 @@ export async function POST(req: NextRequest) {
   const stream = new ReadableStream({
     async start(controller) {
       try {
-        for await (const event of generateWithStreaming(prompt.trim())) {
+        const trimmedGreeting = typeof greetingText === "string" ? greetingText.trim() : undefined;
+        for await (const event of generateWithStreaming(prompt.trim(), trimmedGreeting || undefined)) {
           controller.enqueue(encoder.encode(serializeEvent(event)));
         }
       } catch (error: unknown) {

@@ -134,12 +134,13 @@ export default function CreatePage() {
    * Resets previous stream state before starting.
    *
    * @param {string} prompt - The user's card description
+   * @param {string} [greetingText] - Optional explicit greeting text
    */
-  const handleGenerate = async (prompt: string) => {
+  const handleGenerate = async (prompt: string, greetingText?: string) => {
     if (atLimit) return;
     reset();
     setHasStarted(true);
-    await generate(prompt);
+    await generate(prompt, greetingText);
   };
 
   // Only pass streaming state to ImageGallery when:
