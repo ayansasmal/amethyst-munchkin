@@ -18,8 +18,8 @@ import { INITIAL_STREAMING_STATE } from "./stream-types";
 interface UseStreamGenerationReturn {
   /** Current streaming state (partials, final, verifying, error, done) */
   state: StreamingState;
-  /** Starts a new streaming generation for the given prompt */
-  generate: (prompt: string) => Promise<void>;
+  /** Starts a new streaming generation for the given prompt and optional greeting text */
+  generate: (prompt: string, greetingText?: string) => Promise<void>;
   /** Resets state to initial (clears partials, errors, etc.) */
   reset: () => void;
 }
@@ -55,8 +55,9 @@ export function useStreamGeneration(): UseStreamGenerationReturn {
    * Starts a streaming generation request.
    *
    * @param {string} prompt - The card description to generate
+   * @param {string} [greetingText] - Optional explicit greeting text for accurate rendering
    */
-  const generate = useCallback(async (prompt: string) => {
+  const generate = useCallback(async (prompt: string, greetingText?: string) => {
     // Abort previous request if still running
     if (abortRef.current) {
       abortRef.current.abort();
@@ -72,7 +73,7 @@ export function useStreamGeneration(): UseStreamGenerationReturn {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
+        body: JSON.stringify({ prompt, greetingText }),
         signal: controller.signal,
       });
 
